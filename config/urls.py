@@ -4,6 +4,8 @@ from django.urls import include, path
 from django.conf.urls.static import static
 from django.conf import settings
 
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
 from Tienda import views, api_views
 
 urlpatterns = [
@@ -19,6 +21,8 @@ urlpatterns = [
     path("api/categorias/", api_views.CategoriaListAPIView.as_view(), name="api_categorias"),
     path("api/juegos/", api_views.JuegoListAPIView.as_view(), name="api_juegos"),
     path("api/juegos/<int:pk>/", api_views.JuegoDetailAPIView.as_view(), name="api_juego_detalle"),
+    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 ]
 
 if settings.DEBUG:
