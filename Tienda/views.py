@@ -1,6 +1,7 @@
 import uuid
 from django.contrib.auth import login
 from django.contrib.auth.views import redirect_to_login
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -103,10 +104,12 @@ def detalle_juego(request, juego_id):
         },
     )
 
+@login_required
 def comprobante(request, pedido_id):
     pedido = get_object_or_404(
         Pedido.objects.select_related("juego"),
         pk=pedido_id,
+        usuario=request.user,
     )
     total = pedido.cant_unidades * pedido.juego.precio
     return render(
@@ -117,3 +120,16 @@ def comprobante(request, pedido_id):
             "total_formateado": _formatear_pesos(total),
         },
     )
+
+@login_required
+def mis_pedidos(request):
+    pedidos = (
+        Pedido.objects.filter(usuario=request.user)
+        .select_related("juego")
+        .order_by("-fecha_pedido", "-id")
+    )
+
+    for pedido in pedidos:
+        pedido.total_formateado = _formatear_pesos(pedido.cant_unidades * pedido.juego.precio)
+
+    return render(request, "Tienda/mis_pedidos.html", {"pedidos": pedidos},)

@@ -422,3 +422,37 @@ input:focus, select:focus {
         padding: 1rem 0;
     }
 }
+
+.panel-ancho {
+    max-width: 960px;
+}
+
+.tabla-contenedor {
+    overflow-x: auto;
+    margin-top: 1.5rem;
+}
+
+.tabla-pedidos {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+.tabla-pedidos th,
+.tabla-pedidos td {
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.tabla-pedidos th {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.precio-celda {
+    color: var(--accent);
+    font-weight: 800;
+}
