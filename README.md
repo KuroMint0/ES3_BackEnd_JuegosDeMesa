@@ -8,8 +8,8 @@
 ## Contexto
 
 Una **tienda de juegos de mesa** quiere publicar su catálogo en línea y recibir pedidos para retiro en tienda. El personal carga
-las categorías y los juegos, con la imagen de la caja, desde el panel de administración. Las personas recorren el catálogo, eligen
-un juego y hacen su pedido desde el sitio, sin necesidad de crear una cuenta.
+las categorías y los juegos, con la imagen de la caja, desde el panel de administración. Cualquier persona puede recorrer el
+catálogo, pero para hacer un pedido debe crear una cuenta e iniciar sesión.
 
 ## Despliegue en producción
 
@@ -30,7 +30,7 @@ un juego y hacen su pedido desde el sitio, sin necesidad de crear una cuenta.
 ### 1. Clonar el repositorio
 
 ```bash
-git clone [https://github.com/KuroMint0/ES3_BackEnd_JuegosDeMesa.git](https://github.com/KuroMint0/ES3_BackEnd_JuegosDeMesa.git)
+git clone https://github.com/KuroMint0/ES3_BackEnd_JuegosDeMesa.git
 cd ES3_BackEnd_JuegosDeMesa
 ```
 
@@ -68,11 +68,12 @@ El archivo `.env.example` define las variables utilizadas para separar la config
 
 ## Credenciales de prueba
 
-| Rol | Usuario | Contraseña | Permisos |
-| :--- | :--- | :--- | :--- |
-| Staff / Admin | `admin` | `Inacap.2026` | Panel `/admin/` y `PATCH /api/juegos/<id>/` |
-| Cliente 1 | `cliente1` | `Inacap.2026` | Tienda web, historial y API de pedidos propios |
-| Cliente 2 | `cliente2` | `Inacap.2026` | Tienda web, historial y API de pedidos propios |
+| Rol | Usuario | Contraseña | Grupo | Staff | Superusuario |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Admin | `admin` | `Inacap.2026` | Ninguno | Sí | Sí |
+| Bodega | `bodega` | `Inacap.2026` | Bodega | Sí | No |
+| Cliente 1 | `cliente1` | `Inacap.2026` | Ninguno | No | No |
+| Cliente 2 | `cliente2` | `Inacap.2026` | Ninguno | No | No |
 
 ## Endpoints de la API REST
 
