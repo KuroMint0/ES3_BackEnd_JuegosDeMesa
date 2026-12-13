@@ -4,7 +4,7 @@ from django.urls import include, path
 from django.conf.urls.static import static
 from django.conf import settings
 
-from Tienda import views
+from Tienda import views, api_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -16,6 +16,9 @@ urlpatterns = [
         auth_views.LoginView.as_view(template_name="Tienda/login.html", redirect_authenticated_user=True), name="login",),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("mis-pedidos/", views.mis_pedidos, name="mis_pedidos"),
+    path("api/categorias/", api_views.CategoriaListAPIView.as_view(), name="api_categorias"),
+    path("api/juegos/", api_views.JuegoListAPIView.as_view(), name="api_juegos"),
+    path("api/juegos/<int:pk>/", api_views.JuegoDetailAPIView.as_view(), name="api_juego_detalle"),
 ]
 
 if settings.DEBUG:
