@@ -34,9 +34,9 @@ class JuegoAdmin(admin.ModelAdmin):
 
 @admin.register(Pedido)
 class PedidoAdmin(admin.ModelAdmin):
-    list_display = ('codigo', 'juego', 'nombre_cliente', 'cant_unidades', 'fecha_pedido')
-    list_filter = ('juego',)
-    search_fields = ('nombre_cliente', 'correo')
+    list_display = ('codigo', 'usuario', 'juego', 'nombre_cliente', 'cant_unidades', 'fecha_pedido')
+    list_filter = ('juego', 'usuario')
+    search_fields = ('nombre_cliente', 'correo', 'usuario__username', 'cod_identificacion')
 
     def codigo(self, obj):
         return f"Pedido #{obj.cod_identificacion}"

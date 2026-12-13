@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 # Create your models here.
 
@@ -23,6 +24,7 @@ class Juego(models.Model):
         return self.nombre
 
 class Pedido(models.Model):
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='pedidos')
     cod_identificacion = models.CharField(max_length=20, unique=True)
     nombre_cliente = models.CharField(max_length=100)
     correo = models.EmailField(max_length=254)
