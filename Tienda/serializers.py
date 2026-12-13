@@ -118,3 +118,25 @@ class PedidoSerializer(serializers.ModelSerializer):
             juego_bloqueado.save(update_fields=["stock"])
 
         return pedido
+
+
+class JuegoStaffPatchSerializer(serializers.ModelSerializer):
+    categoria = serializers.CharField(source='categoria.nombre', read_only=True)
+    agotado = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Juego
+        fields = [
+            "id",
+            "nombre",
+            "precio",
+            "stock",
+            "agotado",
+            "is_disponible",
+            "categoria",
+        ]
+        read_only_fields = ["id", "nombre", "categoria", "agotado"]
+
+    def get_agotado(self, obj):
+        return obj.stock == 0
+

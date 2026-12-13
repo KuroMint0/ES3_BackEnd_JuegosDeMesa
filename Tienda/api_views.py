@@ -1,6 +1,6 @@
 from rest_framework import generics, permissions
 from .models import Categoria, Juego, Pedido
-from .serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer
+from .serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer, JuegoStaffPatchSerializer
 
 
 class CategoriaListAPIView(generics.ListAPIView):
@@ -12,9 +12,14 @@ class CategoriaListAPIView(generics.ListAPIView):
 class JuegoListAPIView(generics.ListAPIView):
     serializer_class = JuegoSerializer
     permission_classes = [permissions.AllowAny]
+    http_method_names = ["get", "head", "options"]
 
     def get_queryset(self):
-        queryset = Juego.objects.select_related("categoria").filter(is_disponible=True)
+        user = self.request.user
+        queryset = Juego.objects.select_related("categoria").order_by("id")
+        if not (user and user.is_authenticated and user.is_staff):
+            queryset = queryset.filter(is_disponible=True)
+
         categoria = self.request.query_params.get("categoria")
         buscar = self.request.query_params.get("buscar")
 
@@ -31,11 +36,24 @@ class JuegoListAPIView(generics.ListAPIView):
 
 
 class JuegoDetailAPIView(generics.RetrieveAPIView):
-    serializer_class = JuegoSerializer
-    permission_classes = [permissions.AllowAny]
+    http_method_names = ["get", "patch", "head", "options"]
+
+    def get_permission(self):
+        if self.request.method in permissions.SAFE_METHODS:
+            return [permissions.AllowAny()]
+        return [permissions.IsAdminUser()]
+
+    def get_serializer_class(self):
+        if self.request.method == "PATCH":
+            return JuegoStaffPatchSerializer
+        return JuegoSerializer
 
     def get_queryset(self):
-        return Juego.objects.select_related("categoria").filter(is_disponible=True)
+        user = self.request.user
+        queryset = Juego.objects.select_related("categoria")
+        if user and user.is_authenticated and user.is_staff:
+            return queryset
+        return queryset.filter(is_disponible=True)
 
 
 class PedidoListAPIView(generics.ListCreateAPIView):
@@ -54,3 +72,4 @@ class PedidoDetailAPIView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return Pedido.objects.filter(usuario=self.request.user).select_related("juego")
+
