@@ -77,45 +77,26 @@ El archivo `.env.example` define las variables utilizadas para separar la config
 
 ## Endpoints de la API REST
 
-### 1. Endpoints públicos (`AllowAny`)
+Para los ejemplos:
 
-* `GET /api/categorias/` — Lista todas las categorías disponibles.
-* `GET /api/juegos/` — Lista únicamente los juegos disponibles (`is_disponible=True`). Admite filtros opcionales `?categoria=<id>` y `?buscar=<texto>`.
-* `GET /api/juegos/<id>/` — Devuelve el detalle de un juego disponible (`404` si no existe o no está disponible).
+```bash
+BASE=https://kuromint0.pythonanywhere.com
+ACCESS=<token_de_acceso>
+```
 
-### 2. Autenticación JWT
+| Método | Ruta | Token | Ejemplo de petición |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/categorias/` | No | `curl $BASE/api/categorias/` |
+| GET | `/api/juegos/` | No | `curl "$BASE/api/juegos/?categoria=2&buscar=catan"` |
+| GET | `/api/juegos/<id>/` | No (404 si no existe o no está disponible) | `curl $BASE/api/juegos/1/` |
+| POST | `/api/token/` | No | `curl -X POST $BASE/api/token/ -H "Content-Type: application/json" -d '{"username":"cliente1","password":"Inacap.2026"}'` |
+| POST | `/api/token/refresh/` | No (se envía el refresh) | `curl -X POST $BASE/api/token/refresh/ -H "Content-Type: application/json" -d '{"refresh":"<refresh_token>"}'` |
+| GET | `/api/pedidos/` | Sí | `curl $BASE/api/pedidos/ -H "Authorization: Bearer $ACCESS"` |
+| GET | `/api/pedidos/<id>/` | Sí (404 si es de otra cuenta) | `curl $BASE/api/pedidos/1/ -H "Authorization: Bearer $ACCESS"` |
+| POST | `/api/pedidos/` | Sí | `curl -X POST $BASE/api/pedidos/ -H "Authorization: Bearer $ACCESS" -H "Content-Type: application/json" -d '{"juego":1,"telefono":"+56912345678","cant_unidades":2}'` |
+| PATCH | `/api/juegos/<id>/` | Sí, solo staff (403 para el resto) | `curl -X PATCH $BASE/api/juegos/1/ -H "Authorization: Bearer $ACCESS" -H "Content-Type: application/json" -d '{"precio":34990,"stock":10,"is_disponible":true}'` |
 
-* `POST /api/token/` — Entrega el par de tokens `access` (vigencia: 30 minutos) y `refresh` (vigencia: 1 día):
-  ```json
-  {
-    "username": "cliente1",
-    "password": "Inacap.2026"
-  }
-  ```
-* `POST /api/token/refresh/` — Renueva el token `access`:
-  ```json
-  {
-    "refresh": "<refresh_token>"
-  }
-  ```
-
-### 3. Endpoints privados (`Authorization: Bearer <access_token>`)
-
-* `GET /api/pedidos/` — Lista los pedidos pertenecientes al usuario autenticado (`401` sin token).
-* `POST /api/pedidos/` — Crea un pedido asociado al usuario dueño del token, valida rango (`1` a `5` unidades), stock y disponibilidad, y descuenta stock atómicamente:
-  ```json
-  {
-    "juego": 1,
-    "telefono": "+56912345678",
-    "cant_unidades": 2
-  }
-  ```
-* `GET /api/pedidos/<id>/` — Devuelve el detalle de un pedido propio (`404` si pertenece a otro usuario).
-* `PATCH /api/juegos/<id>/` — Exclusivo para usuarios `is_staff=True` (`401` sin token, `403` para clientes normales). Permite actualizar `precio`, `stock` e `is_disponible`:
-  ```json
-  {
-    "precio": 34990,
-    "stock": 10,
-    "is_disponible": true
-  }
-  ```
+- El token de acceso dura 30 minutos y el de renovación, 1 día.
+- Sin token, o con un token vencido, las rutas privadas responden 401.
+- Un pedido inválido (cantidad fuera de 1 a 5, sin stock o juego no disponible) responde 400 con un mensaje.
+- Ninguna ruta permite eliminar: `DELETE` responde 405.
