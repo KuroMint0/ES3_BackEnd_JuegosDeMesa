@@ -1,5 +1,6 @@
 import uuid
 from django.contrib.auth import login
+from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -56,19 +57,30 @@ def detalle_juego(request, juego_id):
     )
 
     if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+
         form = formularioPedidos(request.POST, juego=juego)
         if form.is_valid():
             with transaction.atomic():
                 juego_bloqueado = Juego.objects.select_for_update().get(pk=juego.pk)
                 cantidad = form.cleaned_data["cant_unidades"]
 
-                if cantidad > juego_bloqueado.stock:
+                if not juego_bloqueado.is_disponible or juego_bloqueado.stock <= 0:
+                    form.add_error(
+                        None,
+                        "Lo sentimos, este juego ya no está disponible.",
+                    )
+                elif cantidad > juego_bloqueado.stock:
                     form.add_error(
                         "cant_unidades",
                         f"Solo hay {juego_bloqueado.stock} unidades disponibles.",
                     )
                 else:
                     pedido = form.save(commit=False)
+                    pedido.usuario = request.user
+                    pedido.nombre_cliente = (request.user.first_name or request.user.username)
+                    pedido.correo = request.user.email
                     pedido.juego = juego_bloqueado
                     pedido.cod_identificacion = f"P-{uuid.uuid4().hex[:8].upper()}"
                     pedido.save()

@@ -35,32 +35,36 @@
 
             {% if juego.stock > 0 %}
                 <section class="seccion-pedido">
-                    <form class ="formulario" method="post">
-                        {% csrf_token %}
+                    {% if user.is_authenticated %}
+                        <form class="formulario" method="post">
+                            {% csrf_token %}
+                            <h2>Realizar pedido</h2>
+                            <p class="texto-suave">
+                                Pedido a nombre de <strong>{{ user.first_name|default:user.username }}</strong>
+                                ({{ user.email }})
+                            </p>
+
+                            {% if form.non_field_errors %}
+                                {{ form.non_field_errors }}
+                            {% endif %}
+
+                            <label for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
+                            {{ form.telefono }}
+                            {{ form.telefono.errors }}
+
+                            <label for="{{ form.cant_unidades.id_for_label }}">{{ form.cant_unidades.label }}</label>
+                            {{ form.cant_unidades }}
+                            {{ form.cant_unidades.errors }}
+
+                            <button type="submit">Confirmar pedido</button>
+                        </form>
+                    {% else %}
                         <h2>Realizar pedido</h2>
-                        
-                        {% if form.non_field_errors %}
-                            {{ form.non_field_errors }}
-                        {% endif %}
-
-                        <label for="{{ form.nombre_cliente.id_for_label }}">{{ form.nombre_cliente.label }}</label>
-                        {{ form.nombre_cliente }}
-                        {{ form.nombre_cliente.errors }}
-
-                        <label for="{{ form.correo.id_for_label }}">{{ form.correo.label }}</label>
-                        {{ form.correo }}
-                        {{ form.correo.errors }}
-
-                        <label for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
-                        {{ form.telefono }}
-                        {{ form.telefono.errors }}
-
-                        <label for="{{ form.cant_unidades.id_for_label }}">{{ form.cant_unidades.label }}</label>
-                        {{ form.cant_unidades }}
-                        {{ form.cant_unidades.errors }}
-
-                        <button type="submit">Confirmar pedido</button>
-                    </form>
+                        <p class="texto-suave">Debes iniciar sesión con tu cuenta para reservar este juego.</p>
+                        <a class="button" href="{% url 'login' %}?next={{ request.path }}">
+                            Iniciar sesión para pedir
+                        </a>
+                    {% endif %}
                 </section>
             {% else %}
                 <p class="agotado">Agotado por el momento</p>

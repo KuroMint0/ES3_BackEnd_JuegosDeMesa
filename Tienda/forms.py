@@ -48,17 +48,13 @@ class formularioRegistro(UserCreationForm):
 class formularioPedidos(forms.ModelForm):
     class Meta:
         model = Pedido
-        fields = ['nombre_cliente', 'correo', 'telefono', 'cant_unidades']
+        fields = ['telefono', 'cant_unidades']
         labels = {
-            'nombre_cliente': 'Nombre del Cliente',
-            'correo': 'Correo Electrónico',
             'telefono': 'Teléfono',
             'cant_unidades': 'Cantidad de Unidades',
         }
         widgets = {
-            "nombre_cliente": forms.TextInput(attrs={"maxlength": 50, "required": True}),
-            "correo": forms.EmailInput(attrs={"maxlength": 50, "required": True}),
-            "telefono": forms.TextInput(attrs={"maxlength": 15, "required": True}),
+            "telefono": forms.TextInput(attrs={"maxlength": 15, "required": True, "placeholder": "Ej: +569xxxxxxxx"}),
             "cant_unidades": forms.NumberInput(attrs={"min": 1, "max": 5, "required": True}),
         }
 
