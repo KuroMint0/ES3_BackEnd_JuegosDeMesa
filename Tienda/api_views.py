@@ -14,7 +14,20 @@ class JuegoListAPIView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        return Juego.objects.select_related("categoria").filter(is_disponible=True).order_by("id")
+        queryset = Juego.objects.select_related("categoria").filter(is_disponible=True)
+        categoria = self.request.query_params.get("categoria")
+        buscar = self.request.query_params.get("buscar")
+
+        if categoria:
+            if categoria.isdigit():
+                queryset = queryset.filter(categoria_id=int(categoria))
+            else:
+                queryset = queryset.none()
+
+        if buscar:
+            queryset = queryset.filter(nombre__icontains=buscar.strip())
+
+        return queryset
 
 
 class JuegoDetailAPIView(generics.RetrieveAPIView):
