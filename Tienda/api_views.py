@@ -38,10 +38,10 @@ class JuegoDetailAPIView(generics.RetrieveAPIView):
         return Juego.objects.select_related("categoria").filter(is_disponible=True)
 
 
-class PedidoListAPIView(generics.ListAPIView):
+class PedidoListAPIView(generics.ListCreateAPIView):
     serializer_class = PedidoSerializer
     permission_classes = [permissions.IsAuthenticated]
-    http_method_names = ["get", "head", "options"]
+    http_method_names = ["get", "post", "head", "options"]
 
     def get_queryset(self):
         return (Pedido.objects.filter(usuario=self.request.user).select_related("juego").order_by("-fecha_pedido", "-id"))
