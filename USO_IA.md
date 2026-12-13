@@ -37,3 +37,30 @@
 * **`Tienda/views.py`:** Guía sobre la arquitectura del flujo `POST` en `detalle_juego`, los pasos para descontar el stock de forma segura dentro de una transacción, la generación de IDs únicos y el uso correcto de `redirect` hacia el comprobante.
 * **`Tienda/admin.py`:** Revisión diagnóstica para detectar inconsistencias entre los nombres de campos del modelo `Pedido` y las configuraciones de búsqueda (`search_fields`) y listado (`list_display`).
 * **`templates/Tienda/detalle_juego.html` y `static/styles.css`:** Orientación sobre cómo conectar los campos del `ModelForm` con las etiquetas del template existente para conservar la estética y mostrar mensajes de error de validación.
+
+
+---
+
+
+## Taller Final — Cuentas de usuario, API REST con JWT y despliegue
+
+### Herramientas de IA utilizadas
+- **Google Gemini:** utilizada como guía técnica, consulta de arquitectura y apoyo en depuración por los integrantes del equipo (`KuroMint0` y `crimaxi`).
+
+### En qué partes y cómo se utilizó como apoyo
+
+1. **Planificación del trabajo colaborativo en Git:**
+   - Orientación sobre cómo dividir los requerimientos del taller en commits atómicos repartidos equitativamente entre `KuroMint0` y `crimaxi`.
+
+2. **Cuentas de usuario y pedidos en la tienda web (`Tienda/forms.py`, `Tienda/models.py`, `Tienda/views.py`, `templates/Tienda/`):**
+   - Explicación del ciclo interno de validación de formularios en Django (`full_clean()` y métodos `clean_<campo>`) para implementar la verificación de correo único (`clean_email`).
+   - Guía sobre cómo vincular `Pedido` con `AUTH_USER_MODEL`, proteger vistas con `@login_required` y filtrar consultas por `request.user` para devolver `404` ante comprobantes ajenos.
+
+3. **API REST con Django REST Framework y JWT (`Tienda/serializers.py`, `Tienda/api_views.py`, `config/settings.py`, `config/urls.py`):**
+   - Orientación sobre cómo estructurar serializers y vistas genéricas (`ListAPIView`, `RetrieveAPIView`, `ListCreateAPIView`, `RetrieveUpdateAPIView`) para separar los endpoints públicos de los privados.
+   - Explicación de cómo configurar `djangorestframework-simplejwt` con vigencia de 30 minutos para el token `access`, cómo asegurar el descuento atómico de stock (`transaction.atomic` y `select_for_update`) y cómo aplicar permisos dinámicos (`AllowAny` en `GET` e `IsAdminUser` en `PATCH`).
+
+4. **Depuración, pruebas de endpoints y despliegue en PythonAnywhere:**
+   - Apoyo para diagnosticar errores puntuales durante el desarrollo (convención de nombres en `clean_email`, `self.context` en serializers, configuración de `MEDIA_ROOT` y permisos en `PATCH`).
+   - Guía sobre cómo probar los códigos de estado HTTP (`200`, `201`, `400`, `401`, `403`, `404`, `405`) desde PowerShell usando `Invoke-RestMethod` y `curl.exe`.
+   - Instrucciones paso a paso para externalizar variables de entorno (`os.environ.get`), crear el comando `cargar_datos_prueba` y configurar el entorno virtual, el archivo WSGI y los archivos estáticos/media en PythonAnywhere.
