@@ -88,7 +88,7 @@ class PedidoSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        request = self.contexto["request"]
+        request = self.context["request"]
         usuario = request.user
         juego = validated_data["juego"]
         cantidad = validated_data["cant_unidades"]

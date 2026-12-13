@@ -35,10 +35,10 @@ class JuegoListAPIView(generics.ListAPIView):
         return queryset
 
 
-class JuegoDetailAPIView(generics.RetrieveAPIView):
+class JuegoDetailAPIView(generics.RetrieveUpdateAPIView):
     http_method_names = ["get", "patch", "head", "options"]
 
-    def get_permission(self):
+    def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS:
             return [permissions.AllowAny()]
         return [permissions.IsAdminUser()]
