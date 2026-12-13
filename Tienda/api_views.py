@@ -1,6 +1,6 @@
 from rest_framework import generics, permissions
-from .models import Categoria, Juego
-from .serializers import CategoriaSerializer, JuegoSerializer
+from .models import Categoria, Juego, Pedido
+from .serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer
 
 
 class CategoriaListAPIView(generics.ListAPIView):
@@ -36,3 +36,21 @@ class JuegoDetailAPIView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return Juego.objects.select_related("categoria").filter(is_disponible=True)
+
+
+class PedidoListAPIView(generics.ListAPIView):
+    serializer_class = PedidoSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ["get", "head", "options"]
+
+    def get_queryset(self):
+        return (Pedido.objects.filter(usuario=self.request.user).select_related("juego").order_by("-fecha_pedido", "-id"))
+
+
+class PedidoDetailAPIView(generics.RetrieveAPIView):
+    serializer_class = PedidoSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ["get", "head", "options"]
+
+    def get_queryset(self):
+        return Pedido.objects.filter(usuario=self.request.user).select_related("juego")
