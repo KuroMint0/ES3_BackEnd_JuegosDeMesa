@@ -10,8 +10,22 @@
 </head>
 <body>
     <header>
-        <a href="{% url 'catalogo' %}"><span aria-hidden="true">◆</span> Juegos de mesa</a>
-        <a href="{% url 'catalogo' %}">Explorar catálogo</a>
+        <a class="marca" href="{% url 'catalogo' %}"><span aria-hidden="true">&#9670;</span> Juegos de mesa</a>
+
+        <nav class="menu-principal" aria-label="Navegación principal">
+            <a href="{% url 'catalogo' %}">Explorar catálogo</a>
+
+            {% if user.is_authenticated %}
+                <span class="usuario-saludo">Hola, {{ user.first_name|default:user.username }}</span>
+                <form method="post" action="{% url 'logout' %}" class="form-logout">
+                    {% csrf_token %}
+                    <button type="submit" class="boton-secundario">Salir</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Entrar</a>
+                <a class="button" href="{% url 'registro' %}">Registrarse</a>
+            {% endif %}
+        </nav>
     </header>
 
     <main>

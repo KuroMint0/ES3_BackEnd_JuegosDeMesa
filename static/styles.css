@@ -377,3 +377,48 @@ input:focus, select:focus {
     font-size: 0.85rem;
     font-weight: 600;
 }
+
+.menu-principal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.menu-principal .button {
+    color: #fff;
+    padding: 0.55rem 0.95rem;
+    font-size: 0.95rem;
+}
+
+.usuario-saludo {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.form-logout {
+    margin: 0;
+}
+
+.boton-secundario {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    color: var(--accent);
+    background: var(--surface);
+    font-size: 0.92rem;
+}
+
+.boton-secundario:hover {
+    color: #fff;
+    background: var(--accent);
+}
+
+@media (max-width: 640px) {
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1rem 0;
+    }
+}
