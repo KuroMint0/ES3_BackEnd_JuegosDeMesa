@@ -1,7 +1,9 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from django.conf.urls.static import static
 from django.conf import settings
+
 from Tienda import views
 
 urlpatterns = [
@@ -10,6 +12,9 @@ urlpatterns = [
     path("juegos/<int:juego_id>/", views.detalle_juego, name="detalle_juego"),
     path("pedidos/<int:pedido_id>/", views.comprobante, name="comprobante"),
     path("registro/", views.registro, name="registro"),
+    path("login/",
+        auth_views.LoginView.as_view(template_name="Tienda/login.html", redirect_authenticated_user=True), name="login",),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
 ]
 
 if settings.DEBUG:

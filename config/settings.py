@@ -115,3 +115,8 @@ STATICFILES_DIRS = [STATICS_DIR]
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Constantes de redirección después de iniciar sesión o cerrar sesión
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'catalogo'
+LOGOUT_REDIRECT_URL = 'catalogo'

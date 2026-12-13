@@ -1,0 +1,37 @@
+{% extends "Tienda/base.html" %}
+
+{% block titulo %}Iniciar sesión | Juegos de mesa{% endblock %}
+
+{% block contenido %}
+    <section class="panel">
+        <span class="categoria-etiqueta">ACCESO DE CLIENTES</span>
+        <h1>Iniciar sesión</h1>
+        <p class="texto-suave">Ingresa con tu usuario y contraseña para continuar.</p>
+
+        <form class="formulario" method="post">
+            {% csrf_token %}
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                {{ form.non_field_errors }}
+            {% endif %}
+
+            <label for="{{ form.username.id_for_label }}">Nombre de usuario</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+
+            <label for="{{ form.password.id_for_label }}">Contraseña</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+
+            <button type="submit">Entrar</button>
+        </form>
+
+        <p class="texto-suave" style="margin-top: 1.25rem;">
+            ¿Aún no tienes cuenta? <a href="{% url 'registro' %}">Regístrate aquí</a>.
+        </p>
+    </section>
+{% endblock %}
