@@ -29,7 +29,7 @@ class formularioRegistro(UserCreationForm):
         model = User
         fields = ("username", "nombre", "email")
 
-    def limpiar_email(self):
+    def clean_email(self):
         email = self.cleaned_data.get("email", "").strip().lower()
         if not email:
             raise forms.ValidationError("Debes rellenar el correo electrónico.")
