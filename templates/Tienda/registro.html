@@ -1,0 +1,30 @@
+{% extends "Tienda/base.html" %}
+
+{% block titulo %}Crear cuenta | Juegos de mesa{% endblock %}
+
+{% block contenido %}
+    <section class="panel">
+        <span class="categoria-etiqueta">NUEVA CUENTA</span>
+        <h1>Crear cuenta</h1>
+        <p class="texto-suave">Regístrate para realizar pedidos y revisar su estado en cualquier momento.</p>
+
+        <form class="formulario" method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                {{ form.non_field_errors }}
+            {% endif %}
+
+            {% for field in form %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+                {% if field.help_text %}
+                    <small class="texto-suave">{{ field.help_text|safe }}</small>
+                {% endif %}
+            {% endfor %}
+
+            <button type="submit">Registrarse</button>
+        </form>
+    </section>
+{% endblock %}

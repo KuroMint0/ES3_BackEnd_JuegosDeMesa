@@ -1,14 +1,28 @@
 import uuid
+from django.contrib.auth import login
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from Tienda.forms import formularioPedidos
+from Tienda.forms import formularioPedidos, formularioRegistro
 from .models import Categoria, Juego, Pedido
 
+def registro(request):
+    if request.user.is_authenticated:
+        return redirect("catalogo")
+
+    if request.method == "POST":
+        form = formularioRegistro(request.POST)
+        if form.is_valid():
+            usuario = form.save()
+            login(request, usuario)
+            return redirect("catalogo")
+    else:
+        form = formularioRegistro()
+
+    return render(request, "Tienda/registro.html", {"form": form})
 
 def _formatear_pesos(valor):
     return f"${valor:,}".replace(",", ".")
-
 
 def catalogo(request):
     juegos = Juego.objects.select_related("categoria").filter(is_disponible=True)
@@ -33,7 +47,6 @@ def catalogo(request):
             "categoria_seleccionada": categoria_seleccionada,
         },
     )
-
 
 def detalle_juego(request, juego_id):
     juego = get_object_or_404(

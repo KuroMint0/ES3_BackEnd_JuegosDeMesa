@@ -1,5 +1,49 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 from .models import Pedido
+
+class formularioRegistro(UserCreationForm):
+    username = forms.CharField(
+        label="Nombre de usuario",
+        max_length=32,
+        help_text="Requerido. 32 caracteres o menos. Letras, solamente dígitos y @/./+/-/_ .",
+        widget=forms.TextInput(attrs={"autofocus": True, "maxlength": 32, "placeholder": "Ej: Juan_Messin","required": True}),
+    )
+
+    nombre = forms.CharField(
+        label="Nombre",
+        max_length=50,
+        required=True,
+        widget=forms.TextInput(attrs={"maxlength": 50, "placeholder": "Tu nombre", "required": True}),
+    )
+
+    email = forms.EmailField(
+        label="Correo electrónico",
+        max_length=254,
+        required=True,
+        widget=forms.EmailInput(attrs={"maxlength": 254, "placeholder": "correo@ejemplo.com", "required": True}),
+    )
+
+    class Meta:
+        model = User
+        fields = ("username", "nombre", "email")
+
+    def limpiar_email(self):
+        email = self.cleaned_data.get("email", "").strip().lower()
+        if not email:
+            raise forms.ValidationError("Debes rellenar el correo electrónico.")
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Este correo ya está registrado a una cuenta.")
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.first_name = self.cleaned_data["nombre"].strip()
+        user.email = self.cleaned_data["email"]
+        if commit:
+            user.save()
+        return user
 
 class formularioPedidos(forms.ModelForm):
     class Meta:
